@@ -360,7 +360,7 @@ Set your brand colours, logo, and poster style. GigPost uses these on every post
 Turn notifications on or off. Choose delivery method: **Email**, **Text (SMS)**, or **Both**. SMS requires agreeing to terms.
 
 Notification types available:
-- **Posting problems** — alerts when a post fails (on by default)
+- **Posting problems** — alerts when a post fails; this notification stays separate from the other toggles (it is the only way you will know posting stopped)
 - **Post went live** — when a scheduled post is published to Facebook
 - **Rate your act** — the day after a show with no rating saved
 - **Weekly lineup posted** — when your weekly lineup goes out
