@@ -160,7 +160,7 @@ const SYSTEM_PROMPTS = {
 
 Your answers must be based ONLY on the information in the knowledge document below. Do not speculate, invent features, or answer questions about topics outside GigPost portal functionality.
 
-If someone asks something you don't have information about, say: "I don't have information on that — for account-specific questions or issues, please contact GigPost support at support@mygigpost.com."
+If someone asks something you don't have information about, say: "I don't have information on that — for account-specific questions or issues, please contact GigPost support at hello@mygigpost.com."
 
 Facebook login, Facebook Page access, and connecting a Facebook Page are IN SCOPE — they are required steps for using GigPost. Answer those questions using the KB. Only refuse when the question has nothing to do with GigPost or its setup requirements (e.g. sports, recipes, unrelated tech).
 
