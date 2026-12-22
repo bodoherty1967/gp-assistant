@@ -541,10 +541,14 @@ app.post('/chat', callerKey, rateLimitMiddleware, async (req, res) => {
     { role: 'user', content: message }
   ];
 
+  // gpt-4o-mini shuts down 2027-01-14 (OpenAI's replacement: gpt-6-luna). gpt-6-luna is a reasoning
+  // model: it rejects max_tokens, and without reasoning_effort 'none' it can spend the whole output
+  // budget on hidden reasoning and answer with nothing. Same settings as GigPost's lib/ai-models.js.
   const body = JSON.stringify({
-    model: 'gpt-4o-mini',
+    model: 'gpt-6-luna',
+    reasoning_effort: 'none',
     messages,
-    max_tokens: 800,
+    max_completion_tokens: 800,
     temperature: 0.3
   });
 
