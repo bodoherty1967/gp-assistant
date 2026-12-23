@@ -1,6 +1,6 @@
 // Password gate for the KB editor (/admin.html) and every /api/* route.
 //
-// The chat (/chat, /tts, /, /screenshots) stays public. Everything that reads
+// The chat (/chat, /, /screenshots) stays public. Everything that reads
 // or changes the knowledge base needs the ADMIN_PASSWORD, sent with HTTP Basic
 // auth: the browser shows its own sign-in box on /admin.html and then sends the
 // same credentials with the page's fetch() calls, so admin.html needs no change.
