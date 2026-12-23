@@ -11,7 +11,7 @@ const app = express();
 // admin password, and an unauthenticated upload should not be parsed at all.
 app.use(createAdminAuth({ password: process.env.ADMIN_PASSWORD }));
 // Large bodies only for the password-gated /api routes (base64 screenshot uploads). The public
-// /chat and /tts get a small limit: the GigPost proxy's largest request is about 120 KB.
+// /chat gets a small limit: the GigPost proxy's largest request is about 120 KB.
 app.use('/api', express.json({ limit: '15mb' }));
 app.use(express.json({ limit: '256kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
@@ -329,63 +329,6 @@ app.post('/api/upload-image', (req, res) => {
   fs.writeFileSync(filepath, buf);
 
   res.json({ ok: true, url: `/screenshots/${filename}` });
-});
-
-// ── TTS ──────────────────────────────────────────────────────────────────────
-
-// Paid OpenAI speech: the same caller key and per-address limit as /chat, and OpenAI's own
-// 4096-character cap checked here, so an over-long text is refused before any call.
-const TTS_TEXT_MAX = 4096;
-app.post('/tts', callerKey, rateLimitMiddleware, (req, res) => {
-  const { text } = req.body || {};
-  if (typeof text !== 'string' || !text.trim()) return res.status(400).json({ error: 'No text provided' });
-  if (text.length > TTS_TEXT_MAX) return res.status(400).json({ error: `Text is over ${TTS_TEXT_MAX} characters.` });
-
-  const apiKey = process.env.OPENAI_KEY;
-  if (!apiKey) return res.status(500).json({ error: 'No OPENAI_KEY configured' });
-
-  // Strip markdown so it reads naturally
-  const plain = text
-    .replace(/\*\*(.*?)\*\*/g, '$1')
-    .replace(/\*(.*?)\*/g, '$1')
-    .replace(/#{1,6}\s/g, '')
-    .replace(/[-•]\s/g, '')
-    .trim();
-
-  const body = JSON.stringify({ model: 'tts-1', voice: 'nova', input: plain, speed: 0.92 });
-
-  const options = {
-    hostname: 'api.openai.com',
-    path: '/v1/audio/speech',
-    method: 'POST',
-    headers: {
-      'Content-Type':   'application/json',
-      'Authorization':  `Bearer ${apiKey}`,
-      'Content-Length': Buffer.byteLength(body)
-    }
-  };
-
-  const req2 = https.request(options, (r) => {
-    if (r.statusCode !== 200) {
-      let err = '';
-      r.on('data', c => err += c);
-      r.on('end', () => {
-        if (!res.headersSent) res.status(500).json({ error: 'TTS error from OpenAI' });
-      });
-      return;
-    }
-    res.setHeader('Content-Type', 'audio/mpeg');
-    res.setHeader('Cache-Control', 'no-store');
-    r.pipe(res);
-  });
-
-  req2.on('error', (err) => {
-    console.error('[tts error]', err.message);
-    if (!res.headersSent) res.status(500).json({ error: 'TTS failed' });
-  });
-
-  req2.write(body);
-  req2.end();
 });
 
 // ── Embeddings helpers ───────────────────────────────────────────────────────
